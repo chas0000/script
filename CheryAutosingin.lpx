@@ -9,8 +9,11 @@ manual_token = input, "", tag=手动输入 Token (备用), desc=若自动抓包�
 capture_token = switch, false, type=boolean, tag=抓取Token开关, desc=需要刷新Token时打开，抓到后关闭；默认关闭，避免每次打开奇瑞App都重复抓包
 
 [Script]
-# 1. 抓包脚本：由 capture_token 开关控制，关闭时脚本不执行（不会重复抓包/弹通知）
-request if ${url} ~= /^https?:\/\/.*chery\.cn\// then script("https://raw.githubusercontent.com/chas0000/script/refs/heads/main/scripts/chery_get_token.js", {}) with enable=${capture_token}, tag="奇瑞App-获取Token"
+# 1. 抓包脚本（旧语法，兼容性最好）。enable 由 capture_token 开关控制。
+#    若你的 Loon 版本不支持 enable=${capture_token} 绑定，改用下面注释里的无开关版本。
+http-request ^https?:\/\/.*chery\.cn\/ script-path=https://raw.githubusercontent.com/chas0000/script/refs/heads/main/scripts/chery_get_token.js, requires-body=false, tag=奇瑞App-获取Token, enable=${capture_token}
+# 无开关备选（需要时把上面一行注释掉，启用下面这行）：
+# http-request ^https?:\/\/.*chery\.cn\/ script-path=https://raw.githubusercontent.com/chas0000/script/refs/heads/main/scripts/chery_get_token.js, requires-body=false, tag=奇瑞App-获取Token
 # 2. 定时签到脚本
 cron ${cron} then script("https://raw.githubusercontent.com/chas0000/script/refs/heads/main/scripts/chery_checkin.js", {${manual_token}}) with tag="奇瑞App-定时签到", timeout=300
 

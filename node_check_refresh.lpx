@@ -12,7 +12,7 @@ interval_h = input, 0, type=number, tag=检测间隔-时, desc=每隔多久检�
 interval_m = input, 2, type=number, tag=检测间隔-分, desc=检测间隔：分
 interval_s = input, 0, type=number, tag=检测间隔-秒, desc=检测间隔：秒（实际精度 30 秒，小于 30 秒按 30 秒）
 cooldown_min = input, 10, type=number, tag=刷新冷却-分钟, desc=两次自动刷新之间至少间隔多少分钟，防止反复刷新
-notify = switch, true, type=boolean, tag=刷新通知, desc=自动刷新订阅时发通知
+notify = switch, true, type=boolean, tag=刷新通知, desc=节点检测失败和自动刷新订阅时发通知
 
 [Script]
 cron "*/30 * * * * *" then script("https://raw.githubusercontent.com/chas0000/script/refs/heads/main/scripts/node_check_refresh.js", {${sub_name}, ${node_name}, ${token}, ${interval_h}, ${interval_m}, ${interval_s}, ${cooldown_min}, ${notify}}) with tag="节点检测刷新", timeout=60

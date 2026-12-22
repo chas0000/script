@@ -123,9 +123,12 @@
     );
   }
 
+  var stateKey = "node-check-refresh:state:" + nodeName;
+
   probe(nodeName, function (ok, why) {
     if (ok) {
       console.log("node-check-refresh: node ok");
+      $persistentStore.write("ok", stateKey);
       $done();
       return;
     }
@@ -134,6 +137,7 @@
       probe(nodeName, function (ok2, why2) {
         if (ok2) {
           console.log("node-check-refresh: node ok on retry");
+          $persistentStore.write("ok", stateKey);
           $done();
           return;
         }
@@ -144,6 +148,11 @@
             $done();
             return;
           }
+          // 节点确认失败:从正常变为失败时推一条通知,持续失败期间不重复推。
+          if ($persistentStore.read(stateKey) !== "down") {
+            if (notify) $notification.post("节点检测刷新", nodeName, "节点检测失败，正在自动刷新订阅");
+          }
+          $persistentStore.write("down", stateKey);
           refresh();
         });
       });

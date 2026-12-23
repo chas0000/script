@@ -1,5 +1,5 @@
 // 节点检测刷新:定时检测指定节点是否可用,不通(但直连正常)时,
-// 通过 Loon 自己的 MCP HTTP API(127.0.0.1:9270)自动刷新对应订阅。
+// 通过 Loon 自己的 MCP HTTP API(127.0.0.1:9270,本机调用免 token)自动刷新对应订阅。
 // 适用于 IP4P 等端口会动态变化、刷新订阅即可恢复的节点。
 //
 // 插件以固定 30 秒的 cron 唤醒本脚本,实际检测间隔由插件参数
@@ -8,7 +8,6 @@
 // $argument(插件参数对象):
 //   sub_name      要刷新的订阅名(必填)
 //   node_name     要检测的节点名(必填)
-//   token         Loon MCP Bearer token,在插件参数里本地填写(必填)
 //   interval_h    检测间隔-时(默认 0)
 //   interval_m    检测间隔-分(默认 2)
 //   interval_s    检测间隔-秒(默认 0)
@@ -27,7 +26,6 @@
 
   var subName = cfg.sub_name || "";
   var nodeName = cfg.node_name || "";
-  var token = cfg.token || "";
   var testUrl = cfg.test_url || "https://cp.cloudflare.com/generate_204";
   var intervalSec =
     (Number(cfg.interval_h) || 0) * 3600 +
@@ -38,8 +36,8 @@
   var notify = cfg.notify !== false && cfg.notify !== "false";
   var probeTimeoutMs = 5000;
 
-  if (!subName || !nodeName || !token) {
-    console.log("node-check-refresh: missing sub_name/node_name/token, skip");
+  if (!subName || !nodeName) {
+    console.log("node-check-refresh: missing sub_name/node_name, skip");
     $done();
     return;
   }
@@ -82,7 +80,6 @@
         timeout: 30000,
         node: "DIRECT", // 必须:默认路由到不了本机 MCP(2026-12-22 实测)
         headers: {
-          Authorization: "Bearer " + token,
           "Content-Type": "application/json",
           Accept: "application/json, text/event-stream"
         },
